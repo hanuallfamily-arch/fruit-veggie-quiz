@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Fruit or Vegetable? 🍎🥕</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg,#a8e6ff 0%,#d9f7d9 100%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 16px; user-select: none; touch-action: manipulation;
+  }
+  header { width: 100%; max-width: 640px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pill { background: rgba(255,255,255,.85); border-radius: 999px; padding: 8px 14px; font-weight: 800; font-size: 16px; box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+  #score { color: #6d28d9; } #count { color: #0f766e; }
+  h1 { font-size: 20px; color: #6d28d9; margin: 0; text-align: center; }
+  #bar { width: 100%; max-width: 640px; height: 12px; background: rgba(255,255,255,.7); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+  #bar > div { height: 100%; width: 0%; background: linear-gradient(90deg,#facc15,#22c55e); transition: width .4s; }
+  .card { width: 100%; max-width: 640px; background: #fff; border-radius: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.12); padding: 18px; display: flex; flex-direction: column; align-items: center; border: 8px solid #fff; transition: border-color .3s; }
+  .card.ok { border-color: #4ade80; } .card.no { border-color: #f87171; }
+  .pics { display: flex; gap: 12px; justify-content: center; width: 100%; }
+  .pic { flex: 1; max-width: 230px; display: flex; flex-direction: column; align-items: center; }
+  .pic .imgbox { width: 100%; aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: #f3f4f6; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+  .imgbox img { width: 100%; height: 100%; object-fit: cover; }
+  .imgbox .fallback { font-size: 84px; }
+  .pic p { margin: 6px 0 0; font-weight: 700; color: #9ca3af; font-size: 14px; }
+  .names { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; align-items: center; }
+  .name-btn { display: flex; align-items: center; gap: 10px; border: none; border-radius: 16px; padding: 8px 22px; font-size: 24px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+  .en { background: #dbeafe; color: #1e40af; } .en:active { background: #bfdbfe; }
+  .nl { background: #ffedd5; color: #c2410c; } .nl:active { background: #fed7aa; }
+  #feedback { height: 44px; display: flex; align-items: center; margin-top: 10px; font-size: 22px; font-weight: 800; }
+  #feedback.ok { color: #16a34a; } #feedback.no { color: #ef4444; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin-top: 6px; }
+  .big { border: none; border-radius: 22px; padding: 22px 10px; font-size: 26px; font-weight: 900; color: #fff; cursor: pointer; box-shadow: 0 6px 14px rgba(0,0,0,.2); transition: transform .1s; }
+  .big:active { transform: scale(.95); }
+  #btnFruit { background: linear-gradient(180deg,#ff6b6b,#e63946); }
+  #btnVeg { background: linear-gradient(180deg,#8ac926,#43aa2f); }
+  #btnNext { background: linear-gradient(180deg,#7b6cf6,#5a4bd1); grid-column: 1 / -1; }
+  #done { display: none; flex-direction: column; align-items: center; background: #fff; border-radius: 28px; padding: 40px 30px; max-width: 440px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+  #done .trophy { font-size: 72px; }
+  #done h2 { color: #6d28d9; margin: 8px 0; }
+  #btnAgain { background: #7c3aed; color: #fff; border: none; border-radius: 22px; padding: 16px 40px; font-size: 22px; font-weight: 900; cursor: pointer; margin-top: 12px; box-shadow: 0 6px 14px rgba(0,0,0,.2); }
+  #btnAgain:active { transform: scale(.95); }
+  .confetti { position: fixed; top: -20px; width: 12px; height: 16px; border-radius: 3px; z-index: 50; pointer-events: none; animation: fall 1.6s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+  .hidden { display: none !important; }
+  .tip { margin-top: 18px; font-size: 13px; color: rgba(77,29,149,.6); text-align: center; max-width: 420px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="pill" id="score">⭐ 0 / 34</div>
+  <h1>Fruit or Vegetable? 🍎🥕</h1>
+  <div class="pill" id="count">1 / 34</div>
+</header>
+<div id="bar"><div></div></div>
+
+<div class="card" id="card">
+  <div class="pics" id="pics"></div>
+  <div class="names">
+    <button class="name-btn en" onclick="speak(current.en,'en-US')">🇬🇧 <span id="nameEn"></span> 🔊</button>
+    <button class="name-btn nl" onclick="speak(current.nl,'nl-NL')">🇳🇱 <span id="nameNl"></span> 🔊</button>
+  </div>
+  <div id="feedback"></div>
+  <div class="choices" id="choices">
+    <button class="big" id="btnFruit" onclick="choose(true)">🍓 Fruit</button>
+    <button class="big" id="btnVeg" onclick="choose(false)">🥕 Vegetable</button>
+  </div>
+  <div class="choices hidden" id="nextWrap">
+    <button class="big" id="btnNext" onclick="next()">Next ▶ / Volgende</button>
+  </div>
+</div>
+
+<div id="done">
+  <div class="trophy">🎉🏆</div>
+  <h2 id="doneTitle"></h2>
+  <p id="doneEn" style="font-size:18px;color:#4b5563"></p>
+  <p id="doneNl" style="font-size:18px;color:#4b5563"></p>
+  <button id="btnAgain" onclick="playAgain()">Play again 🔁 / Opnieuw</button>
+</div>
+
+<p class="tip">Tip: tap the flags 🔊 to hear the words in English and Dutch.</p>
+
+<script>
+const ITEMS = [
+  { key:"apple", en:"Apple", nl:"Appel", fruit:true, emoji:"🍎", wiki:"Apple" },
+  { key:"banana", en:"Banana", nl:"Banaan", fruit:true, emoji:"🍌", wiki:"Banana" },
+  { key:"orange", en:"Orange", nl:"Sinaasappel", fruit:true, emoji:"🍊", wiki:"Orange (fruit)" },
+  { key:"strawberry", en:"Strawberry", nl:"Aardbei", fruit:true, emoji:"🍓", wiki:"Strawberry" },
+  { key:"grapes", en:"Grapes", nl:"Druiven", fruit:true, emoji:"🍇", wiki:"Grape" },
+  { key:"pear", en:"Pear", nl:"Peer", fruit:true, emoji:"🍐", wiki:"Pear" },
+  { key:"watermelon", en:"Watermelon", nl:"Watermeloen", fruit:true, emoji:"🍉", wiki:"Watermelon" },
+  { key:"pineapple", en:"Pineapple", nl:"Ananas", fruit:true, emoji:"🍍", wiki:"Pineapple" },
+  { key:"cherry", en:"Cherry", nl:"Kers", fruit:true, emoji:"🍒", wiki:"Cherry" },
+  { key:"lemon", en:"Lemon", nl:"Citroen", fruit:true, emoji:"🍋", wiki:"Lemon" },
+  { key:"mango", en:"Mango", nl:"Mango", fruit:true, emoji:"🥭", wiki:"Mango" },
+  { key:"kiwi", en:"Kiwi", nl:"Kiwi", fruit:true, emoji:"🥝", wiki:"Kiwifruit" },
+  { key:"peach", en:"Peach", nl:"Perzik", fruit:true, emoji:"🍑", wiki:"Peach" },
+  { key:"plum", en:"Plum", nl:"Pruim", fruit:true, emoji:"🫐", wiki:"Plum" },
+  { key:"apricot", en:"Apricot", nl:"Abrikoos", fruit:true, emoji:"🍊", wiki:"Apricot" },
+  { key:"pomegranate", en:"Pomegranate", nl:"Granaatappel", fruit:true, emoji:"🍎", wiki:"Pomegranate" },
+  { key:"carrot", en:"Carrot", nl:"Wortel", fruit:false, emoji:"🥕", wiki:"Carrot" },
+  { key:"broccoli", en:"Broccoli", nl:"Broccoli", fruit:false, emoji:"🥦", wiki:"Broccoli" },
+  { key:"potato", en:"Potato", nl:"Aardappel", fruit:false, emoji:"🥔", wiki:"Potato" },
+  { key:"cucumber", en:"Cucumber", nl:"Komkommer", fruit:false, emoji:"🥒", wiki:"Cucumber" },
+  { key:"corn", en:"Corn", nl:"Mais", fruit:false, emoji:"🌽", wiki:"Maize" },
+  { key:"pepper", en:"Bell pepper", nl:"Paprika", fruit:false, emoji:"🫑", wiki:"Bell pepper" },
+  { key:"pumpkin", en:"Pumpkin", nl:"Pompoen", fruit:false, emoji:"🎃", wiki:"Pumpkin" },
+  { key:"eggplant", en:"Eggplant", nl:"Aubergine", fruit:false, emoji:"🍆", wiki:"Eggplant" },
+  { key:"onion", en:"Onion", nl:"Ui", fruit:false, emoji:"🧅", wiki:"Onion" },
+  { key:"lettuce", en:"Lettuce", nl:"Sla", fruit:false, emoji:"🥬", wiki:"Lettuce" },
+  { key:"radish", en:"Radish", nl:"Radijs", fruit:false, emoji:"🌱", wiki:"Radish" },
+  { key:"beans", en:"Green beans", nl:"Snijbonen", fruit:false, emoji:"🫛", wiki:"Green bean" },
+  { key:"cauliflower", en:"Cauliflower", nl:"Bloemkool", fruit:false, emoji:"🥦", wiki:"Cauliflower" },
+  { key:"zucchini", en:"Zucchini", nl:"Courgette", fruit:false, emoji:"🥒", wiki:"Zucchini" },
+  { key:"leek", en:"Leek", nl:"Prei", fruit:false, emoji:"🥬", wiki:"Leek" },
+  { key:"asparagus", en:"Asparagus", nl:"Asperges", fruit:false, emoji:"🌱", wiki:"Asparagus" },
+  { key:"garlic", en:"Garlic", nl:"Knoflook", fruit:false, emoji:"🧄", wiki:"Garlic" },
+  { key:"mushroom", en:"Mushroom", nl:"Champignon", fruit:false, emoji:"🍄", wiki:"Agaricus bisporus" },
+];
+
+let order = [], idx = 0, answer = null, score = 0;
+let current = null;
+const photos = {};
+
+function shuffle(a) {
+  const x = [...a];
+  for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; }
+  return x;
+}
+
+function speak(text, lang) {
+  try {
+    const synth = window.speechSynthesis;
+    if (!synth) return;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang; u.rate = 0.85; u.pitch = 1.15;
+    const v = synth.getVoices();
+    const pick = v.find(x => x.lang === lang) || v.find(x => x.lang.startsWith(lang.slice(0, 2)));
+    if (pick) u.voice = pick;
+    synth.speak(u);
+  } catch (e) {}
+}
+
+function abs(u) { return u.startsWith("//") ? "https:" + u : u; }
+
+function loadPhotos() {
+  ITEMS.forEach(item => {
+    const enc = encodeURIComponent(item.wiki);
+    fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + enc)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        photos[item.key] = photos[item.key] || {};
+        photos[item.key].main = d && d.originalimage ? d.originalimage.source : (d && d.thumbnail ? d.thumbnail.source : null);
+        if (current && current.key === item.key) renderPics();
+      })
+      .catch(() => {});
+    fetch("https://en.wikipedia.org/api/rest_v1/page/media-list/" + enc)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        const ok = ((d && d.items) || []).filter(m => m && m.type === "image" && m.srcset && m.srcset[0] && !/\.svg$/i.test(m.srcset[0].src));
+        const kw = /(market|basket|crate|harvest|store|shop|stall|bunch|pile|box)/i;
+        const named = ok.find(m => kw.test(m.title || ""));
+        const pick = named || (ok.length > 1 ? ok[1] : null);
+        if (pick) {
+          photos[item.key] = photos[item.key] || {};
+          photos[item.key].life = abs(pick.srcset[0].src);
+          if (current && current.key === item.key) renderPics();
+        }
+      })
+      .catch(() => {});
+  });
+}
+
+function renderPics() {
+  const box = document.getElementById("pics");
+  const p = photos[current.key] || {};
+  let html = "";
+  if (p.main) html += '<div class="pic"><div class="imgbox"><img src="' + p.main + '" alt="' + current.en + '" draggable="false"></div><p>📸 Photo</p></div>';
+  else html += '<div class="pic"><div class="imgbox"><span class="fallback">' + current.emoji + '</span></div><p>📸 Photo</p></div>';
+  if (p.life) html += '<div class="pic"><div class="imgbox"><img src="' + p.life + '" alt="' + current.en + ' in real life" draggable="false"></div><p>🛒 Real life</p></div>';
+  box.innerHTML = html;
+}
+
+function show() {
+  current = order[idx];
+  answer = null;
+  document.getElementById("card").className = "card";
+  document.getElementById("nameEn").textContent = current.en;
+  document.getElementById("nameNl").textContent = current.nl;
+  const fb = document.getElementById("feedback");
+  fb.textContent = ""; fb.className = "";
+  document.getElementById("choices").classList.remove("hidden");
+  document.getElementById("nextWrap").classList.add("hidden");
+  document.getElementById("score").textContent = "⭐ " + score + " / " + order.length;
+  document.getElementById("count").textContent = Math.min(idx + 1, order.length) + " / " + order.length;
+  document.querySelector("#bar > div").style.width = (idx / order.length) * 100 + "%";
+  renderPics();
+  speak(current.en, "en-US");
+}
+
+function choose(isFruit) {
+  if (answer) return;
+  answer = isFruit === current.fruit ? "ok" : "no";
+  const fb = document.getElementById("feedback");
+  const card = document.getElementById("card");
+  if (answer === "ok") {
+    score++;
+    card.className = "card ok";
+    fb.className = "ok";
+    fb.textContent = "✅ Yes! " + current.emoji + " " + current.en + " = " + current.nl + " is a " + (current.fruit ? "fruit" : "vegetable") + "!";
+    speak("Yes! " + current.en + ". In Dutch: " + current.nl, "en-US");
+    setTimeout(() => speak(current.nl, "nl-NL"), 2600);
+    confetti();
+  } else {
+    card.className = "card no";
+    fb.className = "no";
+    fb.textContent = "❌ Oops! It is a " + (current.fruit ? "fruit 🍓" : "vegetable 🥕") + "!";
+    speak(current.fruit ? "No, this is a fruit!" : "No, this is a vegetable!", "en-US");
+  }
+  document.getElementById("score").textContent = "⭐ " + score + " / " + order.length;
+  document.getElementById("choices").classList.add("hidden");
+  document.getElementById("nextWrap").classList.remove("hidden");
+}
+
+function next() {
+  if (idx + 1 >= order.length) {
+    idx = order.length;
+    document.querySelector("#bar > div").style.width = "100%";
+    document.getElementById("card").classList.add("hidden");
+    const d = document.getElementById("done");
+    d.style.display = "flex";
+    document.getElementById("doneTitle").textContent = score === order.length ? "Perfect! 🎉" : "Well done! 👏";
+    document.getElementById("doneEn").textContent = "You got " + score + " out of " + order.length + "!";
+    document.getElementById("doneNl").textContent = "🇳🇱 Je had er " + score + " van " + order.length + " goed!";
+    speak(score === order.length ? "Perfect! You did it!" : "Well done!", "en-US");
+    confetti();
+  } else {
+    idx++;
+    show();
+  }
+}
+
+function playAgain() {
+  order = shuffle(ITEMS);
+  idx = 0; score = 0;
+  document.getElementById("done").style.display = "none";
+  document.getElementById("card").classList.remove("hidden");
+  show();
+}
+
+function confetti() {
+  const colors = ["#ff595e","#ffca3a","#8ac926","#1982c4","#6a4c93"];
+  for (let i = 0; i < 24; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDelay = Math.random() * 0.4 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2200);
+  }
+}
+
+order = shuffle(ITEMS);
+loadPhotos();
+show();
+</script>
+</body>
+</html>

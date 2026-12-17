@@ -54,9 +54,9 @@
 </head>
 <body>
 <header>
-  <div class="pill" id="score">⭐ 0 / 34</div>
+  <div class="pill" id="score">⭐ 0</div>
   <h1>Fruit or Vegetable? 🍎🥕</h1>
-  <div class="pill" id="count">1 / 34</div>
+  <div class="pill" id="count"></div>
 </header>
 <div id="bar"><div></div></div>
 
@@ -122,6 +122,19 @@ const ITEMS = [
   { key:"asparagus", en:"Asparagus", nl:"Asperges", fruit:false, emoji:"🌱", wiki:"Asparagus" },
   { key:"garlic", en:"Garlic", nl:"Knoflook", fruit:false, emoji:"🧄", wiki:"Garlic" },
   { key:"mushroom", en:"Mushroom", nl:"Champignon", fruit:false, emoji:"🍄", wiki:"Agaricus bisporus" },
+  { key:"fig", en:"Fig", nl:"Vijg", fruit:true, emoji:"🍈", wiki:"Fig" },
+  { key:"coconut", en:"Coconut", nl:"Kokosnoot", fruit:true, emoji:"🥥", wiki:"Coconut" },
+  { key:"blackberry", en:"Blackberry", nl:"Braam", fruit:true, emoji:"🫐", wiki:"Blackberry" },
+  { key:"blueberry", en:"Blueberry", nl:"Bosbes", fruit:true, emoji:"🫐", wiki:"Blueberry" },
+  { key:"raspberry", en:"Raspberry", nl:"Framboos", fruit:true, emoji:"🍓", wiki:"Raspberry" },
+  { key:"melon", en:"Melon", nl:"Meloen", fruit:true, emoji:"🍈", wiki:"Cantaloupe" },
+  { key:"tomato", en:"Tomato", nl:"Tomaat", fruit:false, emoji:"🍅", wiki:"Tomato" },
+  { key:"spinach", en:"Spinach", nl:"Spinazie", fruit:false, emoji:"🥬", wiki:"Spinach" },
+  { key:"celery", en:"Celery", nl:"Selderij", fruit:false, emoji:"🥬", wiki:"Celery" },
+  { key:"beetroot", en:"Beetroot", nl:"Rode biet", fruit:false, emoji:"🌱", wiki:"Beetroot" },
+  { key:"sweetpotato", en:"Sweet potato", nl:"Zoete aardappel", fruit:false, emoji:"🍠", wiki:"Sweet potato" },
+  { key:"cabbage", en:"Cabbage", nl:"Kool", fruit:false, emoji:"🥬", wiki:"Cabbage" },
+  { key:"peas", en:"Peas", nl:"Erwten", fruit:false, emoji:"🫛", wiki:"Pea" },
 ];
 
 let order = [], idx = 0, answer = null, score = 0;
@@ -248,7 +261,9 @@ function next() {
 }
 
 function playAgain() {
-  order = shuffle(ITEMS);
+  document.getElementById("score").textContent = "⭐ 0 / " + ITEMS.length;
+document.getElementById("count").textContent = "1 / " + ITEMS.length;
+order = shuffle(ITEMS);
   idx = 0; score = 0;
   document.getElementById("done").style.display = "none";
   document.getElementById("card").classList.remove("hidden");

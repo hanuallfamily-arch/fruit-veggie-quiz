@@ -12,7 +12,14 @@ Open `index.html` in any modern browser (Chrome or Edge recommended for the best
 - The child taps **🍓 Fruit** or **🥕 Vegetable**.
 - Correct answers get confetti and spoken praise in English, then the Dutch word.
 - The 🇬🇧 and 🇳🇱 buttons replay the word in each language.
-- 34 items, shuffled every round: apple, banana, orange, strawberry, grapes, pear, watermelon, pineapple, cherry, lemon, mango, kiwi, peach, plum, apricot, pomegranate, carrot, broccoli, potato, cucumber, corn, bell pepper, pumpkin, eggplant, onion, lettuce, radish, green beans, cauliflower, zucchini, leek, asparagus, garlic, mushroom.
+- **64 items**, shuffled every round: 30 fruits (apple, banana, orange, strawberry, grapes, pear, watermelon, pineapple, cherry, lemon, mango, kiwi, peach, plum, apricot, pomegranate, fig, coconut, blackberry, blueberry, raspberry, melon, papaya, guava, lychee, passion fruit, dragon fruit, persimmon, cranberry, olive) and 34 vegetables (carrot, broccoli, potato, cucumber, corn, bell pepper, pumpkin, eggplant, onion, lettuce, radish, green beans, cauliflower, zucchini, leek, asparagus, garlic, mushroom, tomato, spinach, celery, beetroot, sweet potato, cabbage, peas, turnip, parsnip, kale, artichoke, okra, Brussels sprouts, fennel, ginger).
+
+## Enhancements
+
+- **🔥 Streak counter**: how many correct answers in a row.
+- **🏆 Best score**: the highest score of the session is saved on the device (localStorage).
+- **🔊 Sound toggle**: mute or unmute the voice overs.
+- **🎯 Practice mode**: at the end, tap "Practice the ones I missed" to replay only the wrong answers.
 
 ## Install like an app
 

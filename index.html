@@ -57,6 +57,8 @@
   <div class="pill" id="score">⭐ 0</div>
   <h1>Fruit or Vegetable? 🍎🥕</h1>
   <div class="pill" id="count"></div>
+  <button class="pill" id="btnSound" onclick="toggleSound()" style="border:none;cursor:pointer">🔊</button>
+  <div class="pill" id="streak">🔥 –</div>
 </header>
 <div id="bar"><div></div></div>
 
@@ -82,6 +84,7 @@
   <p id="doneEn" style="font-size:18px;color:#4b5563"></p>
   <p id="doneNl" style="font-size:18px;color:#4b5563"></p>
   <button id="btnAgain" onclick="playAgain()">Play again 🔁 / Opnieuw</button>
+  <button id="btnMissed" onclick="practiceMissed()" class="hidden" style="background:#0f766e;color:#fff;border:none;border-radius:22px;padding:14px 32px;font-size:20px;font-weight:900;cursor:pointer;margin-top:10px;box-shadow:0 6px 14px rgba(0,0,0,.2)">Practice the ones I missed 🎯</button>
 </div>
 
 <p class="tip">Tip: tap the flags 🔊 to hear the words in English and Dutch.</p>
@@ -135,9 +138,28 @@ const ITEMS = [
   { key:"sweetpotato", en:"Sweet potato", nl:"Zoete aardappel", fruit:false, emoji:"🍠", wiki:"Sweet potato" },
   { key:"cabbage", en:"Cabbage", nl:"Kool", fruit:false, emoji:"🥬", wiki:"Cabbage" },
   { key:"peas", en:"Peas", nl:"Erwten", fruit:false, emoji:"🫛", wiki:"Pea" },
+  { key:"papaya", en:"Papaya", nl:"Papaja", fruit:true, emoji:"🥭", wiki:"Papaya" },
+  { key:"guava", en:"Guava", nl:"Guave", fruit:true, emoji:"🍈", wiki:"Guava" },
+  { key:"lychee", en:"Lychee", nl:"Lychee", fruit:true, emoji:"🍒", wiki:"Lychee" },
+  { key:"passionfruit", en:"Passion fruit", nl:"Passievrucht", fruit:true, emoji:"🥚", wiki:"Passion fruit (fruit)" },
+  { key:"dragonfruit", en:"Dragon fruit", nl:"Drakenvrucht", fruit:true, emoji:"🐉", wiki:"Pitaya" },
+  { key:"persimmon", en:"Persimmon", nl:"Kaki", fruit:true, emoji:"🍊", wiki:"Persimmon" },
+  { key:"cranberry", en:"Cranberry", nl:"Cranberry", fruit:true, emoji:"🔴", wiki:"Cranberry" },
+  { key:"olive", en:"Olive", nl:"Olijf", fruit:true, emoji:"🫒", wiki:"Olive" },
+  { key:"turnip", en:"Turnip", nl:"Knolraap", fruit:false, emoji:"🥬", wiki:"Turnip" },
+  { key:"parsnip", en:"Parsnip", nl:"Pastinaak", fruit:false, emoji:"🥕", wiki:"Parsnip" },
+  { key:"kale", en:"Kale", nl:"Boerenkool", fruit:false, emoji:"🥬", wiki:"Kale" },
+  { key:"artichoke", en:"Artichoke", nl:"Artisjok", fruit:false, emoji:"🌿", wiki:"Artichoke" },
+  { key:"okra", en:"Okra", nl:"Okra", fruit:false, emoji:"🌱", wiki:"Okra" },
+  { key:"sprouts", en:"Brussels sprouts", nl:"Spruitjes", fruit:false, emoji:"🥬", wiki:"Brussels sprout" },
+  { key:"fennel", en:"Fennel", nl:"Venkel", fruit:false, emoji:"🌿", wiki:"Fennel" },
+  { key:"ginger", en:"Ginger", nl:"Gember", fruit:false, emoji:"🫚", wiki:"Ginger" },
 ];
 
 let order = [], idx = 0, answer = null, score = 0;
+let soundOn = true, streak = 0, missed = [];
+let best = 0;
+try { best = Number(localStorage.getItem("fvBest") || 0); } catch (e) {}
 let current = null;
 const photos = {};
 
@@ -147,7 +169,14 @@ function shuffle(a) {
   return x;
 }
 
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
+  if (!soundOn && window.speechSynthesis) window.speechSynthesis.cancel();
+}
+
 function speak(text, lang) {
+  if (!soundOn) return;
   try {
     const synth = window.speechSynthesis;
     if (!synth) return;
@@ -225,6 +254,12 @@ function choose(isFruit) {
   const card = document.getElementById("card");
   if (answer === "ok") {
     score++;
+    streak++;
+    if (score > best) { best = score; try { localStorage.setItem("fvBest", String(best)); } catch (e) {} }
+  } else {
+    streak = 0;
+    missed.push(current);
+  }
     card.className = "card ok";
     fb.className = "ok";
     fb.textContent = "✅ Yes! " + current.emoji + " " + current.en + " = " + current.nl + " is a " + (current.fruit ? "fruit" : "vegetable") + "!";
@@ -237,6 +272,8 @@ function choose(isFruit) {
     fb.textContent = "❌ Oops! It is a " + (current.fruit ? "fruit 🍓" : "vegetable 🥕") + "!";
     speak(current.fruit ? "No, this is a fruit!" : "No, this is a vegetable!", "en-US");
   }
+  const st = document.getElementById("streak");
+  st.textContent = streak >= 2 ? "🔥 " + streak : "🔥 –";
   document.getElementById("score").textContent = "⭐ " + score + " / " + order.length;
   document.getElementById("choices").classList.add("hidden");
   document.getElementById("nextWrap").classList.remove("hidden");
@@ -252,6 +289,8 @@ function next() {
     document.getElementById("doneTitle").textContent = score === order.length ? "Perfect! 🎉" : "Well done! 👏";
     document.getElementById("doneEn").textContent = "You got " + score + " out of " + order.length + "!";
     document.getElementById("doneNl").textContent = "🇳🇱 Je had er " + score + " van " + order.length + " goed!";
+    document.getElementById("btnMissed").classList.toggle("hidden", missed.length === 0);
+    document.getElementById("btnMissed").textContent = "Practice the " + missed.length + " I missed 🎯";
     speak(score === order.length ? "Perfect! You did it!" : "Well done!", "en-US");
     confetti();
   } else {
@@ -260,11 +299,22 @@ function next() {
   }
 }
 
+function practiceMissed() {
+  if (!missed.length) return;
+  order = shuffle(missed);
+  missed = [];
+  idx = 0; score = 0; streak = 0;
+  document.getElementById("done").style.display = "none";
+  document.getElementById("card").classList.remove("hidden");
+  document.getElementById("btnMissed").classList.add("hidden");
+  show();
+}
+
 function playAgain() {
   document.getElementById("score").textContent = "⭐ 0 / " + ITEMS.length;
 document.getElementById("count").textContent = "1 / " + ITEMS.length;
 order = shuffle(ITEMS);
-  idx = 0; score = 0;
+  idx = 0; score = 0; streak = 0; missed = [];
   document.getElementById("done").style.display = "none";
   document.getElementById("card").classList.remove("hidden");
   show();

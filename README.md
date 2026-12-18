@@ -12,7 +12,7 @@ Open `index.html` in any modern browser (Chrome or Edge recommended for the best
 - The child taps **🍓 Fruit** or **🥕 Vegetable**.
 - Correct answers get confetti and spoken praise in English, then the Dutch word.
 - The 🇬🇧 and 🇳🇱 buttons replay the word in each language.
-- **64 items**, shuffled every round: 30 fruits (apple, banana, orange, strawberry, grapes, pear, watermelon, pineapple, cherry, lemon, mango, kiwi, peach, plum, apricot, pomegranate, fig, coconut, blackberry, blueberry, raspberry, melon, papaya, guava, lychee, passion fruit, dragon fruit, persimmon, cranberry, olive) and 34 vegetables (carrot, broccoli, potato, cucumber, corn, bell pepper, pumpkin, eggplant, onion, lettuce, radish, green beans, cauliflower, zucchini, leek, asparagus, garlic, mushroom, tomato, spinach, celery, beetroot, sweet potato, cabbage, peas, turnip, parsnip, kale, artichoke, okra, Brussels sprouts, fennel, ginger).
+- **63 items**, shuffled every round: 29 fruits (apple, banana, orange, strawberry, grapes, pear, watermelon, pineapple, cherry, lemon, mango, kiwi, peach, plum, apricot, pomegranate, fig, coconut, blackberry, blueberry, raspberry, melon, papaya, guava, lychee, passion fruit, dragon fruit, persimmon, cranberry, olive) and 34 vegetables (carrot, broccoli, potato, cucumber, corn, bell pepper, pumpkin, eggplant, onion, lettuce, radish, green beans, cauliflower, zucchini, leek, asparagus, garlic, mushroom, tomato, spinach, celery, beetroot, sweet potato, cabbage, peas, turnip, parsnip, kale, artichoke, okra, Brussels sprouts, fennel, ginger).
 
 ## Enhancements
 

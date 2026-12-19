@@ -12,7 +12,7 @@ Open `index.html` in any modern browser (Chrome or Edge recommended for the best
 - The child taps **🍓 Fruit** or **🥕 Vegetable**.
 - Correct answers get confetti and spoken praise in English, then the Dutch word.
 - The 🇬🇧 and 🇳🇱 buttons replay the word in each language.
-- **63 items**, shuffled every round: 29 fruits (apple, banana, orange, strawberry, grapes, pear, watermelon, pineapple, cherry, lemon, mango, kiwi, peach, plum, apricot, pomegranate, fig, coconut, blackberry, blueberry, raspberry, melon, papaya, guava, lychee, passion fruit, dragon fruit, persimmon, cranberry, olive) and 34 vegetables (carrot, broccoli, potato, cucumber, corn, bell pepper, pumpkin, eggplant, onion, lettuce, radish, green beans, cauliflower, zucchini, leek, asparagus, garlic, mushroom, tomato, spinach, celery, beetroot, sweet potato, cabbage, peas, turnip, parsnip, kale, artichoke, okra, Brussels sprouts, fennel, ginger).
+- **83 items**, shuffled every round: 40 fruits (apple, banana, orange, strawberry, grapes, pear, watermelon, pineapple, cherry, lemon, mango, kiwi, peach, plum, apricot, pomegranate, fig, coconut, blackberry, blueberry, raspberry, melon, papaya, guava, lychee, passion fruit, dragon fruit, persimmon, cranberry, olive, nectarine, lime, grapefruit, tangerine, date, jackfruit, star fruit, mulberry, quince, loquat) and 43 vegetables (carrot, broccoli, potato, cucumber, corn, bell pepper, pumpkin, eggplant, onion, lettuce, radish, green beans, cauliflower, zucchini, leek, asparagus, garlic, mushroom, tomato, spinach, celery, beetroot, sweet potato, cabbage, peas, turnip, parsnip, kale, artichoke, okra, Brussels sprouts, fennel, ginger, shallot, bok choy, swiss chard, endive, celeriac, spring onion, snow peas, savoy cabbage, rhubarb, romanesco).
 
 ## Enhancements
 
@@ -20,6 +20,8 @@ Open `index.html` in any modern browser (Chrome or Edge recommended for the best
 - **🏆 Best score**: the highest score of the session is saved on the device (localStorage).
 - **🔊 Sound toggle**: mute or unmute the voice overs.
 - **🎯 Practice mode**: at the end, tap "Practice the ones I missed" to replay only the wrong answers.
+- **🎯 Round length**: tap the 🎯 pill to play 10, 20 or all items (your choice is remembered).
+- **⭐ Star rating**: finish a round and earn 1-3 stars depending on your score.
 
 ## Install like an app
 

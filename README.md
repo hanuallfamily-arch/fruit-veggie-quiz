@@ -12,7 +12,7 @@ Open `index.html` in any modern browser (Chrome or Edge recommended for the best
 - The child taps **🍓 Fruit** or **🥕 Vegetable**.
 - Correct answers get confetti and spoken praise in English, then the Dutch word.
 - The 🇬🇧 and 🇳🇱 buttons replay the word in each language.
-- **83 items**, shuffled every round: 40 fruits (apple, banana, orange, strawberry, grapes, pear, watermelon, pineapple, cherry, lemon, mango, kiwi, peach, plum, apricot, pomegranate, fig, coconut, blackberry, blueberry, raspberry, melon, papaya, guava, lychee, passion fruit, dragon fruit, persimmon, cranberry, olive, nectarine, lime, grapefruit, tangerine, date, jackfruit, star fruit, mulberry, quince, loquat) and 43 vegetables (carrot, broccoli, potato, cucumber, corn, bell pepper, pumpkin, eggplant, onion, lettuce, radish, green beans, cauliflower, zucchini, leek, asparagus, garlic, mushroom, tomato, spinach, celery, beetroot, sweet potato, cabbage, peas, turnip, parsnip, kale, artichoke, okra, Brussels sprouts, fennel, ginger, shallot, bok choy, swiss chard, endive, celeriac, spring onion, snow peas, savoy cabbage, rhubarb, romanesco).
+- **96 items**, shuffled every round: 45 fruits (apple, banana, orange, strawberry, grapes, pear, watermelon, pineapple, cherry, lemon, mango, kiwi, peach, plum, apricot, pomegranate, fig, coconut, blackberry, blueberry, raspberry, melon, papaya, guava, lychee, passion fruit, dragon fruit, persimmon, cranberry, olive, nectarine, lime, grapefruit, tangerine, date, jackfruit, star fruit, mulberry, quince, loquat, avocado, plantain, gooseberry, kumquat, redcurrant) and 51 vegetables (carrot, broccoli, potato, cucumber, corn, bell pepper, pumpkin, eggplant, onion, lettuce, radish, green beans, cauliflower, zucchini, leek, asparagus, garlic, mushroom, tomato, spinach, celery, beetroot, sweet potato, cabbage, peas, turnip, parsnip, kale, artichoke, okra, Brussels sprouts, fennel, ginger, shallot, bok choy, swiss chard, endive, celeriac, spring onion, snow peas, savoy cabbage, rhubarb, romanesco, rutabaga, kohlrabi, chayote, jicama, cassava, taro, watercress, arugula).
 
 ## Enhancements
 
@@ -22,6 +22,8 @@ Open `index.html` in any modern browser (Chrome or Edge recommended for the best
 - **🎯 Practice mode**: at the end, tap "Practice the ones I missed" to replay only the wrong answers.
 - **🎯 Round length**: tap the 🎯 pill to play 10, 20 or all items (your choice is remembered).
 - **⭐ Star rating**: finish a round and earn 1-3 stars depending on your score.
+- **💡 Hint**: tap the hint button to hear and see the first letter of the word.
+- **📚 Learn mode**: browse every item with photos and tap any card to hear the English and Dutch word.
 
 ## Install like an app
 

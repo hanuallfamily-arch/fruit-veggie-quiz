@@ -50,6 +50,14 @@
   @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
   .hidden { display: none !important; }
   .tip { margin-top: 18px; font-size: 13px; color: rgba(77,29,149,.6); text-align: center; max-width: 420px; }
+  #btnHint { background: #fef9c3; color: #a16207; }
+  #learn { display: none; flex-direction: column; width: 100%; max-width: 640px; background: rgba(255,255,255,.96); border-radius: 24px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.12); margin-bottom: 16px; max-height: 70vh; overflow: auto; }
+  #learn.open { display: flex; }
+  #learn h2 { margin: 0 0 12px; color: #6d28d9; font-size: 18px; text-align: center; }
+  #learn .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+  #learn .litem { background: #f9fafb; border-radius: 14px; padding: 10px 4px; text-align: center; cursor: pointer; border: none; font-size: 13px; font-weight: 700; color: #374151; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  #learn .litem:active { background: #ede9fe; }
+  #learn .litem .e { font-size: 30px; display: block; margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -60,6 +68,7 @@
   <button class="pill" id="btnSound" onclick="toggleSound()" style="border:none;cursor:pointer">🔊</button>
   <div class="pill" id="streak">🔥 –</div>
   <button class="pill" id="btnLen" onclick="cycleLen()" style="border:none;cursor:pointer">🎯 10</button>
+  <button class="pill" id="btnLearn" onclick="toggleLearn()" style="border:none;cursor:pointer">📚 Learn</button>
 </header>
 <div id="bar"><div></div></div>
 
@@ -68,6 +77,7 @@
   <div class="names">
     <button class="name-btn en" onclick="speak(current.en,'en-US')">🇬🇧 <span id="nameEn"></span> 🔊</button>
     <button class="name-btn nl" onclick="speak(current.nl,'nl-NL')">🇳🇱 <span id="nameNl"></span> 🔊</button>
+    <button class="name-btn" id="btnHint" onclick="showHint()">💡 Hint</button>
   </div>
   <div id="feedback"></div>
   <div class="choices" id="choices">
@@ -87,6 +97,11 @@
   <p id="doneNl" style="font-size:18px;color:#4b5563"></p>
   <button id="btnAgain" onclick="playAgain()">Play again 🔁 / Opnieuw</button>
   <button id="btnMissed" onclick="practiceMissed()" class="hidden" style="background:#0f766e;color:#fff;border:none;border-radius:22px;padding:14px 32px;font-size:20px;font-weight:900;cursor:pointer;margin-top:10px;box-shadow:0 6px 14px rgba(0,0,0,.2)">Practice the ones I missed 🎯</button>
+</div>
+
+<div id="learn">
+  <h2>📚 Learn all words / Leer alle woorden</h2>
+  <div class="grid" id="learnGrid"></div>
 </div>
 
 <p class="tip">Tip: tap the flags 🔊 to hear the words in English and Dutch.</p>
@@ -176,6 +191,19 @@ const ITEMS = [
   { key:"savoy", en:"Savoy cabbage", nl:"Savooiekool", fruit:false, emoji:"🥬", wiki:"Savoy cabbage" },
   { key:"rhubarb", en:"Rhubarb", nl:"Rabarber", fruit:false, emoji:"🌱", wiki:"Rhubarb" },
   { key:"romanesco", en:"Romanesco", nl:"Romanesco", fruit:false, emoji:"🥦", wiki:"Romanesco broccoli" },
+  { key:"avocado", en:"Avocado", nl:"Avocado", fruit:true, emoji:"🥑", wiki:"Avocado" },
+  { key:"plantain", en:"Plantain", nl:"Bakbanaan", fruit:true, emoji:"🍌", wiki:"Cooking banana" },
+  { key:"gooseberry", en:"Gooseberry", nl:"Kruisbes", fruit:true, emoji:"🫐", wiki:"Gooseberry" },
+  { key:"kumquat", en:"Kumquat", nl:"Kumquat", fruit:true, emoji:"🍊", wiki:"Kumquat" },
+  { key:"redcurrant", en:"Redcurrant", nl:"Rode bes", fruit:true, emoji:"🍒", wiki:"Redcurrant" },
+  { key:"rutabaga", en:"Rutabaga", nl:"Koolraap", fruit:false, emoji:"🥔", wiki:"Rutabaga" },
+  { key:"kohlrabi", en:"Kohlrabi", nl:"Koolrabi", fruit:false, emoji:"🥬", wiki:"Kohlrabi" },
+  { key:"chayote", en:"Chayote", nl:"Chayote", fruit:false, emoji:"🥒", wiki:"Chayote" },
+  { key:"jicama", en:"Jicama", nl:"Jicama", fruit:false, emoji:"🥔", wiki:"Pachyrhizus erosus" },
+  { key:"cassava", en:"Cassava", nl:"Cassave", fruit:false, emoji:"🌱", wiki:"Cassava" },
+  { key:"taro", en:"Taro", nl:"Taro", fruit:false, emoji:"🥔", wiki:"Taro" },
+  { key:"watercress", en:"Watercress", nl:"Waterkers", fruit:false, emoji:"🥬", wiki:"Watercress" },
+  { key:"arugula", en:"Arugula", nl:"Rucola", fruit:false, emoji:"🥬", wiki:"Eruca vesicaria" },
 ];
 
 let order = [], idx = 0, answer = null, score = 0;
@@ -372,6 +400,42 @@ function confetti() {
     document.body.appendChild(c);
     setTimeout(() => c.remove(), 2200);
   }
+}
+
+function showHint() {
+  if (!current || answer) return;
+  const fb = document.getElementById("feedback");
+  fb.className = "";
+  fb.textContent = "💡 Starts with \"" + current.nl.charAt(0).toUpperCase() + "\" ... 🤔";
+  speak("It starts with the letter " + current.nl.charAt(0), "en-US");
+}
+
+function toggleLearn() {
+  const l = document.getElementById("learn");
+  const card = document.getElementById("card");
+  const bar = document.getElementById("bar");
+  if (l.classList.contains("open")) {
+    l.classList.remove("open");
+    card.classList.remove("hidden");
+    bar.classList.remove("hidden");
+    document.getElementById("btnLearn").textContent = "📚 Learn";
+  } else {
+    buildLearn();
+    l.classList.add("open");
+    card.classList.add("hidden");
+    bar.classList.add("hidden");
+    document.getElementById("btnLearn").textContent = "✖ Close";
+  }
+}
+
+function buildLearn() {
+  const g = document.getElementById("learnGrid");
+  g.innerHTML = ITEMS.map(it =>
+    '<button class="litem" onclick="speak(\'' + it.nl + '',\'nl-NL\');speak(\'' + it.en + '',\'en-US\')">' +
+    '<span class="e">' + it.emoji + '</span>' + it.en + ' / ' + it.nl +
+    (photos[it.key] && photos[it.key].main ? '<br><img src="' + photos[it.key].main + '" alt="" style="width:100%;margin-top:6px;border-radius:8px;aspect-ratio:1;object-fit:cover">' : '') +
+    '</button>'
+  ).join("");
 }
 
 order = startOrder();

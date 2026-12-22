@@ -58,6 +58,9 @@
   #learn .litem { background: #f9fafb; border-radius: 14px; padding: 10px 4px; text-align: center; cursor: pointer; border: none; font-size: 13px; font-weight: 700; color: #374151; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   #learn .litem:active { background: #ede9fe; }
   #learn .litem .e { font-size: 30px; display: block; margin-bottom: 4px; }
+  #learn .lfilters { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+  #learn .lfilters button { border: none; border-radius: 999px; padding: 8px 18px; font-size: 14px; font-weight: 800; cursor: pointer; background: #f3f4f6; color: #374151; }
+  #learn .lfilters button.active { background: #7c3aed; color: #fff; }
 </style>
 </head>
 <body>
@@ -93,6 +96,7 @@
   <div class="trophy">🎉🏆</div>
   <h2 id="doneTitle"></h2>
   <p id="doneStars" style="font-size:36px;margin:4px 0"></p>
+  <p id="doneBest" style="font-size:15px;color:#7c3aed;font-weight:700"></p>
   <p id="doneEn" style="font-size:18px;color:#4b5563"></p>
   <p id="doneNl" style="font-size:18px;color:#4b5563"></p>
   <button id="btnAgain" onclick="playAgain()">Play again 🔁 / Opnieuw</button>
@@ -101,6 +105,11 @@
 
 <div id="learn">
   <h2>📚 Learn all words / Leer alle woorden</h2>
+  <div class="lfilters">
+    <button id="lfAll" class="active" onclick="filterLearn('all')">All</button>
+    <button id="lfFruit" onclick="filterLearn('fruit')">🍓 Fruit</button>
+    <button id="lfVeg" onclick="filterLearn('veg')">🥕 Vegetable</button>
+  </div>
   <div class="grid" id="learnGrid"></div>
 </div>
 
@@ -204,12 +213,30 @@ const ITEMS = [
   { key:"taro", en:"Taro", nl:"Taro", fruit:false, emoji:"🥔", wiki:"Taro" },
   { key:"watercress", en:"Watercress", nl:"Waterkers", fruit:false, emoji:"🥬", wiki:"Watercress" },
   { key:"arugula", en:"Arugula", nl:"Rucola", fruit:false, emoji:"🥬", wiki:"Eruca vesicaria" },
+  { key:"honeydew", en:"Honeydew melon", nl:"Honingdauwmeloen", fruit:true, emoji:"🍈", wiki:"Honeydew (melon)" },
+  { key:"durian", en:"Durian", nl:"Doerian", fruit:true, emoji:"🍈", wiki:"Durian" },
+  { key:"rambutan", en:"Rambutan", nl:"Rambutan", fruit:true, emoji:"🍒", wiki:"Rambutan" },
+  { key:"soursop", en:"Soursop", nl:"Zuurzak", fruit:true, emoji:"🍈", wiki:"Soursop" },
+  { key:"tamarind", en:"Tamarind", nl:"Tamarinde", fruit:true, emoji:"🌰", wiki:"Tamarind" },
+  { key:"mirabelle", en:"Mirabelle", nl:"Mirabelle", fruit:true, emoji:"🍑", wiki:"Mirabelle plum" },
+  { key:"elderberry", en:"Elderberry", nl:"Vlierbes", fruit:true, emoji:"🫐", wiki:"Sambucus" },
+  { key:"blackcurrant", en:"Blackcurrant", nl:"Zwarte bes", fruit:true, emoji:"🫐", wiki:"Blackcurrant" },
+  { key:"physalis", en:"Physalis", nl:"Physalis", fruit:true, emoji:"🏮", wiki:"Physalis peruviana" },
+  { key:"breadfruit", en:"Breadfruit", nl:"Broodvrucht", fruit:true, emoji:"🍈", wiki:"Breadfruit" },
+  { key:"yam", en:"Yam", nl:"Yam", fruit:false, emoji:"🥔", wiki:"Yam (vegetable)" },
+  { key:"daikon", en:"Daikon", nl:"Rettich", fruit:false, emoji:"🥕", wiki:"Daikon" },
+  { key:"lotusroot", en:"Lotus root", nl:"Lotuswortel", fruit:false, emoji:"🌱", wiki:"Nelumbo nucifera" },
+  { key:"bambooshoots", en:"Bamboo shoots", nl:"Bamboescheuten", fruit:false, emoji:"🎍", wiki:"Bamboo shoot" },
+  { key:"horseradish", en:"Horseradish", nl:"Mierikswortel", fruit:false, emoji:"🥔", wiki:"Horseradish" },
+  { key:"broccolini", en:"Broccolini", nl:"Broccolini", fruit:false, emoji:"🥦", wiki:"Broccolini" },
 ];
 
 let order = [], idx = 0, answer = null, score = 0;
 let soundOn = true, streak = 0, missed = [];
 let best = 0;
 try { best = Number(localStorage.getItem("fvBest") || 0); } catch (e) {}
+let bestStreak = 0;
+try { bestStreak = Number(localStorage.getItem("fvBestStreak") || 0); } catch (e) {}
 let current = null;
 const photos = {};
 let roundLen = 10;
@@ -325,6 +352,7 @@ function choose(isFruit) {
     score++;
     streak++;
     if (score > best) { best = score; try { localStorage.setItem("fvBest", String(best)); } catch (e) {} }
+    if (streak > bestStreak) { bestStreak = streak; try { localStorage.setItem("fvBestStreak", String(bestStreak)); } catch (e) {} }
     card.className = "card ok";
     fb.className = "ok";
     fb.textContent = "✅ Yes! " + current.emoji + " " + current.en + " = " + current.nl + " is a " + (current.fruit ? "fruit" : "vegetable") + "!";
@@ -361,6 +389,7 @@ function next() {
     document.getElementById("btnMissed").classList.toggle("hidden", missed.length === 0);
     document.getElementById("btnMissed").textContent = "Practice the " + missed.length + " I missed 🎯";
     speak(score === order.length ? "Perfect! You did it!" : "Well done!", "en-US");
+    document.getElementById("doneBest").textContent = "🏅 Best streak: " + bestStreak + " in a row";
     confetti();
   } else {
     idx++;
@@ -428,15 +457,33 @@ function toggleLearn() {
   }
 }
 
+let learnFilter = "all";
+
+function filterLearn(cat) {
+  learnFilter = cat;
+  ["All","Fruit","Veg"].forEach(k => {
+    document.getElementById("lf" + k).classList.toggle("active", cat === k.toLowerCase());
+  });
+  buildLearn();
+}
+
 function buildLearn() {
   const g = document.getElementById("learnGrid");
-  g.innerHTML = ITEMS.map(it =>
+  const items = learnFilter === "all" ? ITEMS : ITEMS.filter(it => (learnFilter === "fruit") === it.fruit);
+  g.innerHTML = items.map(it =>
     '<button class="litem" onclick="speak(\'' + it.nl + '',\'nl-NL\');speak(\'' + it.en + '',\'en-US\')">' +
     '<span class="e">' + it.emoji + '</span>' + it.en + ' / ' + it.nl +
     (photos[it.key] && photos[it.key].main ? '<br><img src="' + photos[it.key].main + '" alt="" style="width:100%;margin-top:6px;border-radius:8px;aspect-ratio:1;object-fit:cover">' : '') +
     '</button>'
   ).join("");
 }
+
+document.addEventListener("keydown", (ev) => {
+  const k = ev.key.toLowerCase();
+  if (k === "f" && !answer) choose(true);
+  else if (k === "v" && !answer) choose(false);
+  else if ((k === "enter" || k === " ") && answer) { ev.preventDefault(); next(); }
+});
 
 order = startOrder();
 document.getElementById("btnLen").textContent = roundLen >= ITEMS.length ? "🎯 All" : "🎯 " + roundLen;

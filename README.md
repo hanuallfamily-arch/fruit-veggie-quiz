@@ -8,6 +8,10 @@ Open `index.html` in any modern browser (Chrome or Edge recommended for the best
 
 ## How it works
 
+- Over 110 fruits and vegetables with photos in English and Dutch
+- Filter the Learn mode by fruit or vegetable
+- Keyboard play: F = fruit, V = vegetable, Enter = next
+- Best-streak badge saved on your device
 - One fruit or vegetable appears at a time with a real photo (and a real-life market/basket photo where available).
 - The child taps **🍓 Fruit** or **🥕 Vegetable**.
 - Correct answers get confetti and spoken praise in English, then the Dutch word.

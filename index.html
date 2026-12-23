@@ -1,4 +1,4 @@
-<!doctype html>
+successfully downloaded text file (SHA: 2a7166ccfa7d502e3c5564ac23745ee8b73e37b9)<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
@@ -61,6 +61,20 @@
   #learn .lfilters { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
   #learn .lfilters button { border: none; border-radius: 999px; padding: 8px 18px; font-size: 14px; font-weight: 800; cursor: pointer; background: #f3f4f6; color: #374151; }
   #learn .lfilters button.active { background: #7c3aed; color: #fff; }
+
+  .catrow { display:flex; gap:8px; margin:0 0 12px; justify-content:center; flex-wrap:wrap; }
+  .cat { border:none; border-radius:999px; padding:8px 16px; font-size:14px; font-weight:800; cursor:pointer; background:rgba(255,255,255,.85); color:#374151; box-shadow:0 2px 6px rgba(0,0,0,.1); }
+  .cat.active { background:#7c3aed; color:#fff; }
+  body.dark { background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%); }
+  body.dark .pill { background:rgba(31,41,55,.92); color:#e5e7eb; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+  body.dark h1 { color:#c4b5fd; }
+  body.dark .card { background:#1f2937; border-color:#1f2937; color:#f9fafb; }
+  body.dark .pic p { color:#9ca3af; }
+  body.dark .cat { background:#374151; color:#e5e7eb; }
+  body.dark .cat.active { background:#7c3aed; color:#fff; }
+  body.dark #learn { background:rgba(17,24,39,.97); }
+  body.dark #learn .litem { background:#374151; color:#f3f4f6; }
+  body.dark #done h2, body.dark #done p { color:#f3f4f6; }
 </style>
 </head>
 <body>
@@ -71,8 +85,11 @@
   <button class="pill" id="btnSound" onclick="toggleSound()" style="border:none;cursor:pointer">🔊</button>
   <div class="pill" id="streak">🔥 –</div>
   <button class="pill" id="btnLen" onclick="cycleLen()" style="border:none;cursor:pointer">🎯 10</button>
+  <button class="pill" id="btnBlitz" onclick="toggleBlitz()" style="border:none;cursor:pointer">⏱ Blitz</button>
+  <button class="pill" id="btnDark" onclick="toggleDark()" style="border:none;cursor:pointer">🌙</button>
   <button class="pill" id="btnLearn" onclick="toggleLearn()" style="border:none;cursor:pointer">📚 Learn</button>
 </header>
+<div class="catrow"><button id="catAll" class="cat active" onclick="setPlayFilter('all')">🍽️ All</button><button id="catFruit" class="cat" onclick="setPlayFilter('fruit')">🍓 Fruit</button><button id="catVeg" class="cat" onclick="setPlayFilter('veg')">🥕 Veg</button></div>
 <div id="bar"><div></div></div>
 
 <div class="card" id="card">
@@ -229,6 +246,30 @@ const ITEMS = [
   { key:"bambooshoots", en:"Bamboo shoots", nl:"Bamboescheuten", fruit:false, emoji:"🎍", wiki:"Bamboo shoot" },
   { key:"horseradish", en:"Horseradish", nl:"Mierikswortel", fruit:false, emoji:"🥔", wiki:"Horseradish" },
   { key:"broccolini", en:"Broccolini", nl:"Broccolini", fruit:false, emoji:"🥦", wiki:"Broccolini" },
+  { key:"mangosteen", en:"Mangosteen", nl:"Mangistan", fruit:true, emoji:"🍇", wiki:"Mangosteen" },
+  { key:"longan", en:"Longan", nl:"Longan", fruit:true, emoji:"🍈", wiki:"Longan" },
+  { key:"pomelo", en:"Pomelo", nl:"Pompelmoes", fruit:true, emoji:"🍊", wiki:"Pomelo" },
+  { key:"kiwano", en:"Kiwano", nl:"Hoornmeloen", fruit:true, emoji:"🍈", wiki:"Kiwano" },
+  { key:"cherimoya", en:"Cherimoya", nl:"Cherimoya", fruit:true, emoji:"🍈", wiki:"Cherimoya" },
+  { key:"sugarapple", en:"Sugar apple", nl:"Suikerappel", fruit:true, emoji:"🍏", wiki:"Sugar-apple" },
+  { key:"feijoa", en:"Feijoa", nl:"Ananasguave", fruit:true, emoji:"🍈", wiki:"Feijoa" },
+  { key:"boysenberry", en:"Boysenberry", nl:"Boysenbes", fruit:true, emoji:"🫐", wiki:"Boysenberry" },
+  { key:"lingonberry", en:"Lingonberry", nl:"Vossebes", fruit:true, emoji:"🫐", wiki:"Lingonberry" },
+  { key:"cloudberry", en:"Cloudberry", nl:"Cloudbes", fruit:true, emoji:"🫐", wiki:"Cloudberry" },
+  { key:"acai", en:"Açaí", nl:"Açaí", fruit:true, emoji:"🫐", wiki:"Açaí palm" },
+  { key:"jabuticaba", en:"Jabuticaba", nl:"Jabuticaba", fruit:true, emoji:"🍇", wiki:"Jabuticaba" },
+  { key:"jerusalemartichoke", en:"Jerusalem artichoke", nl:"Aardpeer", fruit:false, emoji:"🥔", wiki:"Jerusalem artichoke" },
+  { key:"tomatillo", en:"Tomatillo", nl:"Tomatillo", fruit:false, emoji:"🍅", wiki:"Tomatillo" },
+  { key:"butternut", en:"Butternut squash", nl:"Flespompoen", fruit:false, emoji:"🎃", wiki:"Butternut squash" },
+  { key:"spaghettisquash", en:"Spaghetti squash", nl:"Spaghettipompoen", fruit:false, emoji:"🎃", wiki:"Spaghetti squash" },
+  { key:"radicchio", en:"Radicchio", nl:"Radicchio", fruit:false, emoji:"🥬", wiki:"Radicchio" },
+  { key:"napacabbage", en:"Napa cabbage", nl:"Chinese kool", fruit:false, emoji:"🥬", wiki:"Napa cabbage" },
+  { key:"gailan", en:"Chinese broccoli", nl:"Chinese broccoli", fruit:false, emoji:"🥦", wiki:"Gai lan" },
+  { key:"mizuna", en:"Mizuna", nl:"Mizuna", fruit:false, emoji:"🥬", wiki:"Mizuna" },
+  { key:"waterspinach", en:"Water spinach", nl:"Waterspinazie", fruit:false, emoji:"🥬", wiki:"Ipomoea aquatica" },
+  { key:"sorrel", en:"Sorrel", nl:"Zuring", fruit:false, emoji:"🌿", wiki:"Common sorrel" },
+  { key:"samphire", en:"Samphire", nl:"Zeekraal", fruit:false, emoji:"🌿", wiki:"Samphire" },
+  { key:"scorzonera", en:"Scorzonera", nl:"Schorseneren", fruit:false, emoji:"🥕", wiki:"Scorzonera hispanica" },
 ];
 
 let order = [], idx = 0, answer = null, score = 0;
@@ -242,9 +283,62 @@ const photos = {};
 let roundLen = 10;
 try { roundLen = Number(localStorage.getItem("fvLen") || 10); } catch (e) {}
 
+function pool() {
+  return playFilter === "all" ? ITEMS : ITEMS.filter(it => (playFilter === "fruit") === it.fruit);
+}
 function startOrder() {
-  const n = roundLen >= ITEMS.length ? ITEMS.length : roundLen;
-  return shuffle(ITEMS).slice(0, n);
+  const p = pool();
+  const n = roundLen >= p.length ? p.length : roundLen;
+  return shuffle(p).slice(0, n);
+}
+let playFilter = "all";
+function setPlayFilter(cat) {
+  playFilter = cat;
+  const want = cat === "all" ? "catAll" : cat === "fruit" ? "catFruit" : "catVeg";
+  ["catAll","catFruit","catVeg"].forEach(id => document.getElementById(id).classList.toggle("active", id === want));
+  order = startOrder(); idx = 0; score = 0; streak = 0; missed = [];
+  document.getElementById("done").style.display = "none";
+  document.getElementById("card").classList.remove("hidden");
+  document.getElementById("btnMissed").classList.add("hidden");
+  show();
+}
+let blitz = false, timeLeft = 60, timerId = null;
+function toggleBlitz() {
+  blitz = !blitz;
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  timeLeft = 60;
+  order = startOrder(); idx = 0; score = 0; streak = 0; missed = [];
+  document.getElementById("done").style.display = "none";
+  document.getElementById("card").classList.remove("hidden");
+  document.getElementById("btnMissed").classList.add("hidden");
+  document.getElementById("btnBlitz").textContent = blitz ? "⏱ 60" : "⏱ Blitz";
+  show();
+  if (blitz) timerId = setInterval(tick, 1000);
+}
+function tick() {
+  if (idx >= order.length) return;
+  timeLeft--;
+  document.getElementById("btnBlitz").textContent = "⏱ " + Math.max(timeLeft, 0);
+  if (timeLeft > 0) return;
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  answer = "ok";
+  document.getElementById("choices").classList.add("hidden");
+  document.getElementById("nextWrap").classList.add("hidden");
+  document.getElementById("card").classList.add("hidden");
+  document.querySelector("#bar > div").style.width = "100%";
+  const d = document.getElementById("done");
+  d.style.display = "flex";
+  document.getElementById("doneTitle").textContent = "Time's up! ⏱ / Tijd voorbij!";
+  document.getElementById("doneEn").textContent = "You got " + score + " out of " + order.length + "!";
+  document.getElementById("doneNl").textContent = "🇳🇱 Je had er " + score + " van " + order.length + " goed!";
+  const ratio = order.length ? score / order.length : 0;
+  document.getElementById("doneStars").textContent = ratio === 1 ? "⭐⭐⭐" : ratio >= 0.8 ? "⭐⭐" : ratio >= 0.6 ? "⭐" : "☆";
+  document.getElementById("btnMissed").classList.toggle("hidden", missed.length === 0);
+}
+function toggleDark() {
+  const dark = document.body.classList.toggle("dark");
+  try { localStorage.setItem("fvDark", dark ? "1" : "0"); } catch (e) {}
+  document.getElementById("btnDark").textContent = dark ? "☀️" : "🌙";
 }
 
 function cycleLen() {
@@ -340,6 +434,7 @@ function show() {
   document.getElementById("count").textContent = Math.min(idx + 1, order.length) + " / " + order.length;
   document.querySelector("#bar > div").style.width = (idx / order.length) * 100 + "%";
   renderPics();
+  if (blitz) { timeLeft = 60; document.getElementById("btnBlitz").textContent = "⏱ 60"; }
   speak(current.en, "en-US");
 }
 
@@ -485,6 +580,7 @@ document.addEventListener("keydown", (ev) => {
   else if ((k === "enter" || k === " ") && answer) { ev.preventDefault(); next(); }
 });
 
+try { if (localStorage.getItem("fvDark") === "1") { document.body.classList.add("dark"); document.getElementById("btnDark").textContent = "☀️"; } } catch (e) {}
 order = startOrder();
 document.getElementById("btnLen").textContent = roundLen >= ITEMS.length ? "🎯 All" : "🎯 " + roundLen;
 loadPhotos();

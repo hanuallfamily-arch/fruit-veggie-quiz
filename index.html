@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: 2a7166ccfa7d502e3c5564ac23745ee8b73e37b9)<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
@@ -61,6 +61,7 @@ successfully downloaded text file (SHA: 2a7166ccfa7d502e3c5564ac23745ee8b73e37b9
   #learn .lfilters { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
   #learn .lfilters button { border: none; border-radius: 999px; padding: 8px 18px; font-size: 14px; font-weight: 800; cursor: pointer; background: #f3f4f6; color: #374151; }
   #learn .lfilters button.active { background: #7c3aed; color: #fff; }
+  #learnProg { text-align:center; font-weight: 800; color: #7c3aed; margin: 0 0 10px; font-size: 15px; }
 
   .catrow { display:flex; gap:8px; margin:0 0 12px; justify-content:center; flex-wrap:wrap; }
   .cat { border:none; border-radius:999px; padding:8px 16px; font-size:14px; font-weight:800; cursor:pointer; background:rgba(255,255,255,.85); color:#374151; box-shadow:0 2px 6px rgba(0,0,0,.1); }
@@ -127,6 +128,7 @@ successfully downloaded text file (SHA: 2a7166ccfa7d502e3c5564ac23745ee8b73e37b9
     <button id="lfFruit" onclick="filterLearn('fruit')">🍓 Fruit</button>
     <button id="lfVeg" onclick="filterLearn('veg')">🥕 Vegetable</button>
   </div>
+  <p id="learnProg"></p>
   <div class="grid" id="learnGrid"></div>
 </div>
 
@@ -270,6 +272,26 @@ const ITEMS = [
   { key:"sorrel", en:"Sorrel", nl:"Zuring", fruit:false, emoji:"🌿", wiki:"Common sorrel" },
   { key:"samphire", en:"Samphire", nl:"Zeekraal", fruit:false, emoji:"🌿", wiki:"Samphire" },
   { key:"scorzonera", en:"Scorzonera", nl:"Schorseneren", fruit:false, emoji:"🥕", wiki:"Scorzonera hispanica" },
+  { key:"yuzu", en:"Yuzu", nl:"Yuzu", fruit:true, emoji:"🍋", wiki:"Yuzu" },
+  { key:"calamansi", en:"Calamansi", nl:"Calamansi", fruit:true, emoji:"🍊", wiki:"Calamansi" },
+  { key:"ugli", en:"Ugli fruit", nl:"Ugli vrucht", fruit:true, emoji:"🍊", wiki:"Ugli fruit" },
+  { key:"salak", en:"Snake fruit", nl:"Salak", fruit:true, emoji:"🍈", wiki:"Salak" },
+  { key:"sapodilla", en:"Sapodilla", nl:"Sapodilla", fruit:true, emoji:"🥔", wiki:"Manilkara zapota" },
+  { key:"tayberry", en:"Tayberry", nl:"Taybes", fruit:true, emoji:"🫐", wiki:"Tayberry" },
+  { key:"loganberry", en:"Loganberry", nl:"Loganbes", fruit:true, emoji:"🫐", wiki:"Loganberry" },
+  { key:"whitecurrant", en:"White currant", nl:"Witte bes", fruit:true, emoji:"🍒", wiki:"White currant" },
+  { key:"jostaberry", en:"Jostaberry", nl:"Jostabes", fruit:true, emoji:"🫐", wiki:"Jostaberry" },
+  { key:"canistel", en:"Canistel", nl:"Canistel", fruit:true, emoji:"🥭", wiki:"Pouteria campechiana" },
+  { key:"tatsoi", en:"Tatsoi", nl:"Tatsoi", fruit:false, emoji:"🥬", wiki:"Brassica rapa subsp. narinosa" },
+  { key:"celtuce", en:"Celtuce", nl:"Slaasperge", fruit:false, emoji:"🥬", wiki:"Celtuce" },
+  { key:"burdock", en:"Burdock root", nl:"Kliswortel", fruit:false, emoji:"🥔", wiki:"Arctium" },
+  { key:"komatsuna", en:"Komatsuna", nl:"Komatsuna", fruit:false, emoji:"🥬", wiki:"Komatsuna" },
+  { key:"crosne", en:"Crosne", nl:"Crosne", fruit:false, emoji:"🌱", wiki:"Stachys affinis" },
+  { key:"skirret", en:"Skirret", nl:"Suikerwortel", fruit:false, emoji:"🥕", wiki:"Skirret" },
+  { key:"gaichoy", en:"Mustard greens", nl:"Mosterdkool", fruit:false, emoji:"🥬", wiki:"Brassica juncea" },
+  { key:"elephantgarlic", en:"Elephant garlic", nl:"Olifantsknoflook", fruit:false, emoji:"🧄", wiki:"Elephant garlic" },
+  { key:"bananashallot", en:"Banana shallot", nl:"Banaansjalot", fruit:false, emoji:"🧅", wiki:"Shallot" },
+  { key:"mache", en:"Lamb's lettuce", nl:"Veldsla", fruit:false, emoji:"🥬", wiki:"Valerianella locusta" },
 ];
 
 let order = [], idx = 0, answer = null, score = 0;
@@ -278,6 +300,9 @@ let best = 0;
 try { best = Number(localStorage.getItem("fvBest") || 0); } catch (e) {}
 let bestStreak = 0;
 try { bestStreak = Number(localStorage.getItem("fvBestStreak") || 0); } catch (e) {}
+let mastered = {};
+try { mastered = JSON.parse(localStorage.getItem("fvMastered") || "{}"); } catch (e) {}
+function masterCount() { return Object.keys(mastered).length; }
 let current = null;
 const photos = {};
 let roundLen = 10;
@@ -315,6 +340,21 @@ function toggleBlitz() {
   show();
   if (blitz) timerId = setInterval(tick, 1000);
 }
+function endRound(titleEn, titleNl) {
+  document.getElementById("choices").classList.add("hidden");
+  document.getElementById("nextWrap").classList.add("hidden");
+  document.getElementById("card").classList.add("hidden");
+  document.querySelector("#bar > div").style.width = "100%";
+  const d = document.getElementById("done");
+  d.style.display = "flex";
+  document.getElementById("doneTitle").textContent = titleEn;
+  document.getElementById("doneEn").textContent = "You got " + score + " out of " + order.length + "!";
+  document.getElementById("doneNl").textContent = "🇳🇱 Je had er " + score + " van " + order.length + " goed!";
+  const ratio = order.length ? score / order.length : 0;
+  document.getElementById("doneStars").textContent = ratio === 1 ? "⭐⭐⭐" : ratio >= 0.8 ? "⭐⭐" : ratio >= 0.6 ? "⭐" : "☆";
+  document.getElementById("doneBest").textContent = "🏅 Best: " + best + " · Best streak: " + bestStreak + " in a row · Learned: " + masterCount() + "/" + ITEMS.length;
+  document.getElementById("btnMissed").classList.toggle("hidden", missed.length === 0);
+}
 function tick() {
   if (idx >= order.length) return;
   timeLeft--;
@@ -322,18 +362,7 @@ function tick() {
   if (timeLeft > 0) return;
   if (timerId) { clearInterval(timerId); timerId = null; }
   answer = "ok";
-  document.getElementById("choices").classList.add("hidden");
-  document.getElementById("nextWrap").classList.add("hidden");
-  document.getElementById("card").classList.add("hidden");
-  document.querySelector("#bar > div").style.width = "100%";
-  const d = document.getElementById("done");
-  d.style.display = "flex";
-  document.getElementById("doneTitle").textContent = "Time's up! ⏱ / Tijd voorbij!";
-  document.getElementById("doneEn").textContent = "You got " + score + " out of " + order.length + "!";
-  document.getElementById("doneNl").textContent = "🇳🇱 Je had er " + score + " van " + order.length + " goed!";
-  const ratio = order.length ? score / order.length : 0;
-  document.getElementById("doneStars").textContent = ratio === 1 ? "⭐⭐⭐" : ratio >= 0.8 ? "⭐⭐" : ratio >= 0.6 ? "⭐" : "☆";
-  document.getElementById("btnMissed").classList.toggle("hidden", missed.length === 0);
+  endRound("Time's up! ⏱ / Tijd voorbij!");
 }
 function toggleDark() {
   const dark = document.body.classList.toggle("dark");
@@ -446,6 +475,8 @@ function choose(isFruit) {
   if (answer === "ok") {
     score++;
     streak++;
+    mastered[current.key] = true;
+    try { localStorage.setItem("fvMastered", JSON.stringify(mastered)); } catch (e) {}
     if (score > best) { best = score; try { localStorage.setItem("fvBest", String(best)); } catch (e) {} }
     if (streak > bestStreak) { bestStreak = streak; try { localStorage.setItem("fvBestStreak", String(bestStreak)); } catch (e) {} }
     card.className = "card ok";
@@ -472,19 +503,10 @@ function choose(isFruit) {
 function next() {
   if (idx + 1 >= order.length) {
     idx = order.length;
-    document.querySelector("#bar > div").style.width = "100%";
     document.getElementById("card").classList.add("hidden");
-    const d = document.getElementById("done");
-    d.style.display = "flex";
-    document.getElementById("doneTitle").textContent = score === order.length ? "Perfect! 🎉" : "Well done! 👏";
-    document.getElementById("doneEn").textContent = "You got " + score + " out of " + order.length + "!";
-    document.getElementById("doneNl").textContent = "🇳🇱 Je had er " + score + " van " + order.length + " goed!";
-    const ratio = order.length ? score / order.length : 0;
-    document.getElementById("doneStars").textContent = ratio === 1 ? "⭐⭐⭐" : ratio >= 0.8 ? "⭐⭐" : ratio >= 0.6 ? "⭐" : "☆";
-    document.getElementById("btnMissed").classList.toggle("hidden", missed.length === 0);
+    endRound(score === order.length ? "Perfect! 🎉" : "Well done! 👏");
     document.getElementById("btnMissed").textContent = "Practice the " + missed.length + " I missed 🎯";
     speak(score === order.length ? "Perfect! You did it!" : "Well done!", "en-US");
-    document.getElementById("doneBest").textContent = "🏅 Best streak: " + bestStreak + " in a row";
     confetti();
   } else {
     idx++;
@@ -565,9 +587,13 @@ function filterLearn(cat) {
 function buildLearn() {
   const g = document.getElementById("learnGrid");
   const items = learnFilter === "all" ? ITEMS : ITEMS.filter(it => (learnFilter === "fruit") === it.fruit);
+  document.getElementById("learnProg").textContent =
+    "🏅 Learned: " + masterCount() + " / " + ITEMS.length + " words" +
+    (learnFilter !== "all" ? " · " + items.filter(it => mastered[it.key]).length + "/" + items.length + " in this list" : "");
   g.innerHTML = items.map(it =>
-    '<button class="litem" onclick="speak(\'' + it.nl + '',\'nl-NL\');speak(\'' + it.en + '',\'en-US\')">' +
+    '<button class="litem" onclick="speak(\'' + it.nl + '\',\'nl-NL\');speak(\'' + it.en + '\',\'en-US\')">' +
     '<span class="e">' + it.emoji + '</span>' + it.en + ' / ' + it.nl +
+    (mastered[it.key] ? ' ✅' : '') +
     (photos[it.key] && photos[it.key].main ? '<br><img src="' + photos[it.key].main + '" alt="" style="width:100%;margin-top:6px;border-radius:8px;aspect-ratio:1;object-fit:cover">' : '') +
     '</button>'
   ).join("");

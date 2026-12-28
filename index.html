@@ -126,6 +126,7 @@
 
 <div id="learn">
   <h2>📚 Learn all words / Leer alle woorden</h2>
+  <input id="learnSearch" placeholder="🔎 Search…" oninput="buildLearn()" style="width:100%;padding:10px 14px;border-radius:14px;border:2px solid #ede9fe;font-size:15px;margin-bottom:10px;outline:none;font-weight:700;color:#374151">
   <div class="lfilters">
     <button id="lfAll" class="active" onclick="filterLearn('all')">All</button>
     <button id="lfFruit" onclick="filterLearn('fruit')">🍓 Fruit</button>
@@ -349,6 +350,32 @@ const ITEMS = [
   { key:"mashua", en:"Mashua", nl:"Mashua", fruit:false, emoji:"🥔", wiki:"Tropaeolum tuberosum" },
   { key:"yacon", en:"Yacon", nl:"Yacon", fruit:false, emoji:"🥔", wiki:"Smallanthus sonchifolius" },
   { key:"kelp", en:"Kelp", nl:"Zeewier (kelp)", fruit:false, emoji:"🌿", wiki:"Kelp" },
+  { key:"aronia", en:"Chokeberry", nl:"Aroniabes", fruit:true, emoji:"🫐", wiki:"Aronia" },
+  { key:"salmonberry", en:"Salmonberry", nl:"Salmonbes", fruit:true, emoji:"🫐", wiki:"Rubus spectabilis" },
+  { key:"thimbleberry", en:"Thimbleberry", nl:"Thimbleberry", fruit:true, emoji:"🫐", wiki:"Rubus parviflorus" },
+  { key:"hawthorn", en:"Hawthorn berry", nl:"Meidoornbes", fruit:true, emoji:"🍒", wiki:"Crataegus" },
+  { key:"barberry", en:"Barberry", nl:"Zuurbes", fruit:true, emoji:"🍒", wiki:"Berberis" },
+  { key:"nance", en:"Nance", nl:"Nance", fruit:true, emoji:"🟡", wiki:"Byrsonima crassifolia" },
+  { key:"starapple", en:"Star apple", nl:"Sterappel", fruit:true, emoji:"⭐", wiki:"Chrysophyllum cainito" },
+  { key:"abiu", en:"Abiu", nl:"Abiu", fruit:true, emoji:"🟡", wiki:"Pouteria caimito" },
+  { key:"ambarella", en:"Golden apple", nl:"Ambarella", fruit:true, emoji:"🥭", wiki:"Spondias dulcis" },
+  { key:"genip", en:"Spanish lime", nl:"Mamoncillo", fruit:true, emoji:"🟢", wiki:"Melicoccus bijugatus" },
+  { key:"santol", en:"Santol", nl:"Santol", fruit:true, emoji:"🍈", wiki:"Sandoricum koetjape" },
+  { key:"gac", en:"Gac fruit", nl:"Gac", fruit:true, emoji:"🔴", wiki:"Momordica cochinchinensis" },
+  { key:"bignay", en:"Bignay", nl:"Bignay", fruit:true, emoji:"🫐", wiki:"Antidesma bunius" },
+  { key:"karonda", en:"Karonda", nl:"Karonda", fruit:true, emoji:"🍒", wiki:"Carissa carandas" },
+  { key:"phalsa", en:"Phalsa", nl:"Phalsa", fruit:true, emoji:"🫐", wiki:"Grewia asiatica" },
+  { key:"woodapple", en:"Wood apple", nl:"Houtappel", fruit:true, emoji:"🥥", wiki:"Limonia acidissima" },
+  { key:"elephantapple", en:"Elephant apple", nl:"Olifantsappel", fruit:true, emoji:"🍈", wiki:"Dillenia indica" },
+  { key:"pequi", en:"Pequi", nl:"Pequi", fruit:true, emoji:"🟡", wiki:"Caryocar brasiliense" },
+  { key:"bacuri", en:"Bacuri", nl:"Bacuri", fruit:true, emoji:"🍈", wiki:"Platonia insignis" },
+  { key:"bittermelon", en:"Bitter melon", nl:"Bittermeloen", fruit:false, emoji:"🥒", wiki:"Momordica charantia" },
+  { key:"luffa", en:"Luffa", nl:"Luffa", fruit:false, emoji:"🥒", wiki:"Luffa" },
+  { key:"wintermelon", en:"Winter melon", nl:"Wintermeloen", fruit:false, emoji:"🥒", wiki:"Benincasa hispida" },
+  { key:"longbean", en:"Long bean", nl:"Kousenband", fruit:false, emoji:"🫛", wiki:"Vigna unguiculata subsp. sesquipedalis" },
+  { key:"wingedbean", en:"Winged bean", nl:"Vleugelboon", fruit:false, emoji:"🫛", wiki:"Psophocarpus tetragonolobus" },
+  { key:"tinda", en:"Tinda", nl:"Tinda", fruit:false, emoji:"🥒", wiki:"Praecitrullus fistulosus" },
+  { key:"ivygourd", en:"Ivy gourd", nl:"Klimkomkommer", fruit:false, emoji:"🥒", wiki:"Coccinia grandis" },
 ];
 
 let order = [], idx = 0, answer = null, score = 0;
@@ -472,6 +499,7 @@ function shuffle(a) {
 function toggleSound() {
   soundOn = !soundOn;
   document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
+  try { localStorage.setItem("fvSound", soundOn ? "1" : "0"); } catch (e) {}
   if (!soundOn && window.speechSynthesis) window.speechSynthesis.cancel();
 }
 
@@ -577,6 +605,7 @@ function choose(isFruit) {
     xp++;
     try { localStorage.setItem("fvXp", String(xp)); } catch (e) {}
     updateLevel();
+    if (streak % 5 === 0) { confetti(); speak("Amazing! " + streak + " in a row!", "en-US"); }
     card.className = "card ok";
     fb.className = "ok";
     fb.textContent = "✅ Yes! " + current.emoji + " " + current.en + " = " + current.nl + " is a " + (current.fruit ? "fruit" : "vegetable") + "!";
@@ -686,7 +715,9 @@ function filterLearn(cat) {
 
 function buildLearn() {
   const g = document.getElementById("learnGrid");
-  const items = learnFilter === "all" ? ITEMS : ITEMS.filter(it => (learnFilter === "fruit") === it.fruit);
+  let items = learnFilter === "all" ? ITEMS : ITEMS.filter(it => (learnFilter === "fruit") === it.fruit);
+  const q = (document.getElementById("learnSearch") && document.getElementById("learnSearch").value || "").toLowerCase();
+  if (q) items = items.filter(it => it.en.toLowerCase().includes(q) || it.nl.toLowerCase().includes(q));
   document.getElementById("learnProg").textContent =
     "🏅 Learned: " + masterCount() + " / " + ITEMS.length + " words" +
     (learnFilter !== "all" ? " · " + items.filter(it => mastered[it.key]).length + "/" + items.length + " in this list" : "");
@@ -707,6 +738,8 @@ document.addEventListener("keydown", (ev) => {
 });
 
 try { if (localStorage.getItem("fvDark") === "1") { document.body.classList.add("dark"); document.getElementById("btnDark").textContent = "☀️"; } } catch (e) {}
+try { if (localStorage.getItem("fvSound") === "0") { soundOn = false; document.getElementById("btnSound").textContent = "🔇"; } } catch (e) {}
+if (window.speechSynthesis) { try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => {}; } catch (e) {} }
 order = startOrder();
 document.getElementById("btnLen").textContent = roundLen >= ITEMS.length ? "🎯 All" : "🎯 " + roundLen;
 updateLevel();

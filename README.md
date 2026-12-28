@@ -8,7 +8,7 @@ Open `index.html` in any modern browser (Chrome or Edge recommended for the best
 
 ## How it works
 
-- Over 209 fruits and vegetables with photos in English and Dutch
+- Over 236 fruits and vegetables with photos in English and Dutch
 - Filter the Learn mode by fruit or vegetable
 - Keyboard play: F = fruit, V = vegetable, Enter = next
 - Best-streak, best-score and mastery badges saved on your device
@@ -16,7 +16,7 @@ Open `index.html` in any modern browser (Chrome or Edge recommended for the best
 - The child taps **🍓 Fruit** or **🥕 Vegetable**.
 - Correct answers get confetti and spoken praise in English, then the Dutch word.
 - The 🇬🇧 and 🇳🇱 buttons replay the word in each language.
-- **209 items**, shuffled every round. Latest additions: cantaloupe, medlar, rose hip, sloe, sea buckthorn, jujube, goji berry, honeyberry, cornelian cherry, pawpaw, black sapote, ackee, cupuaçu, mustard greens, collard greens, nopal cactus, pea shoots, wasabi, nettle, dandelion greens, wild garlic, sea kale, cardoon, acorn squash, pattypan squash, arrowroot, mashua, yacon and kelp. Earlier additions: clementine, bilberry, damson, amla, mamey sapote, noni, baobab fruit, wax apple, white sapote, lucuma, marionberry, pepino melon, Belgian endive (witloof), red cabbage, white cabbage, pointed cabbage, bean sprouts (tauge), salsify, fiddlehead fern, purslane, chicory, oca, ulluco and parsley root.
+- **236 items**, shuffled every round. Latest additions: cantaloupe, medlar, rose hip, sloe, sea buckthorn, jujube, goji berry, honeyberry, cornelian cherry, pawpaw, black sapote, ackee, cupuaçu, mustard greens, collard greens, nopal cactus, pea shoots, wasabi, nettle, dandelion greens, wild garlic, sea kale, cardoon, acorn squash, pattypan squash, arrowroot, mashua, yacon and kelp. Earlier additions: clementine, bilberry, damson, amla, mamey sapote, noni, baobab fruit, wax apple, white sapote, lucuma, marionberry, pepino melon, Belgian endive (witloof), red cabbage, white cabbage, pointed cabbage, bean sprouts (tauge), salsify, fiddlehead fern, purslane, chicory, oca, ulluco and parsley root.
 
 ## Enhancements
 
